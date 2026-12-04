@@ -11,6 +11,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($env:MUMU_NOADS_UTF8 -eq '1') { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) }
 
 function Get-PlainEntry($Path, [bool]$Directory) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue

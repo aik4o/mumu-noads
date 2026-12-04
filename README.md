@@ -4,9 +4,9 @@
 
 ## 下载和运行
 
-从 [GitHub Releases](https://github.com/aik4o/mumu-noads/releases/latest) 下载 `MuMu-NoAds.exe`。完全退出 MuMu（包括多开器、托盘和所有模拟器实例），再双击运行。EXE 内置脚本，可单独使用。
+从 [GitHub Releases](https://github.com/aik4o/mumu-noads/releases/latest) 下载 `MuMu-NoAds-GUI.exe`，双击打开窗口。完全退出 MuMu（包括多开器、托盘和所有模拟器实例），再点 **一键去广告** 或 **恢复备份**。窗口会显示操作日志，点 **查看状态** 可以重新读取缓存和备份状态。
 
-也可以在 EXE 所在目录打开 CMD 执行以下命令。
+两个 EXE 都内置脚本，可分别单独使用。命令行版为 `MuMu-NoAds.exe`，可以在它所在目录打开 CMD 执行以下命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -21,10 +21,10 @@
 
 - **开屏广告**。清空 `imageManager.json` 里的广告列表，并把索引设为只读。已清空且只读的索引会直接跳过。[开屏广告处理记录](https://www.bilibili.com/opus/830791956620640309)
 - **Windows 横幅和消息中心**。将已有的 `ProgramAds` 和 `msgCenter` 缓存改名备份。MuMu 联网后可能重新下载这些缓存，可再次运行 `apply`。原始备份保存在原路径旁，名称以 `.mumu-noads.bak` 结尾。[MuMu 广告缓存实测](https://github.com/Show-o4210/emu-ad-cleaner/blob/main/MuMu模拟器-去广告指南.md)
-- **安卓桌面推广**。在目标实例里安装第三方桌面，保持实例运行，再执行 `MuMu-NoAds.exe desktop -VmIndex 0` 打开默认桌面选择页面。实例编号以 MuMu 多开器为准。运行同一条命令并选回原桌面即可恢复。
+- **安卓桌面推广**。在目标实例里安装第三方桌面，保持实例运行。在图形版里填写对应的实例编号，再点 **选择默认桌面**。命令行版可以用 `MuMu-NoAds.exe desktop -VmIndex 0` 打开同一设置页。实例编号以 MuMu 多开器为准，选回原桌面即可恢复。
 
 已在 MuMu 国际版 6.8.3.0 上验证状态查询和安卓桌面识别，并在隔离目录验证了备份、重复执行和恢复。真实安装重启后的广告显示效果仍待验证。
 
 ## 构建 EXE
 
-在仓库目录运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-Exe.ps1`。构建产物位于 `dist\MuMu-NoAds.exe`。
+在仓库目录运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-Exe.ps1`。`dist` 目录会生成图形版和命令行版 EXE。

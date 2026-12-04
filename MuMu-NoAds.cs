@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Text.RegularExpressions;
 
 internal static class Program
@@ -28,7 +29,7 @@ internal static class Program
         }
     }
 
-    private static int RunScript(string[] args)
+    internal static int RunScript(string[] args, Action<string> writeLog = null)
     {
         string folder = Path.Combine(Path.GetTempPath(), "MuMu-NoAds-" + Guid.NewGuid().ToString("N"));
         string script = Path.Combine(folder, "MuMu-NoAds.ps1");
@@ -50,9 +51,29 @@ internal static class Program
                 UseShellExecute = false
             };
             start.EnvironmentVariables["MUMU_NOADS_ENTRY_POINT"] = "exe";
+            if (writeLog != null)
+            {
+                start.CreateNoWindow = true;
+                start.RedirectStandardOutput = true;
+                start.RedirectStandardError = true;
+                start.StandardOutputEncoding = Encoding.UTF8;
+                start.StandardErrorEncoding = Encoding.UTF8;
+                start.EnvironmentVariables["MUMU_NOADS_UTF8"] = "1";
+            }
 
             using (Process child = Process.Start(start))
             {
+                if (writeLog != null)
+                {
+                    DataReceivedEventHandler forward = (sender, line) =>
+                    {
+                        if (line.Data != null) { writeLog(line.Data); }
+                    };
+                    child.OutputDataReceived += forward;
+                    child.ErrorDataReceived += forward;
+                    child.BeginOutputReadLine();
+                    child.BeginErrorReadLine();
+                }
                 child.WaitForExit();
                 return child.ExitCode;
             }
