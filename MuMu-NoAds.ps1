@@ -157,13 +157,14 @@ $mutex = $null
 $locked = $false
 try {
     if ($Action -eq 'help') {
-        Write-Host @'
-MuMu-NoAds.cmd apply                  退出 MuMu 后处理 Windows 广告缓存
-MuMu-NoAds.cmd status                 查看广告缓存和备份状态
-MuMu-NoAds.cmd restore                退出 MuMu 后恢复本工具创建的原始备份
-MuMu-NoAds.cmd desktop -VmIndex 0     打开指定实例的安卓默认桌面设置
+        $entryPoint = if ($env:MUMU_NOADS_ENTRY_POINT -eq 'exe') { 'MuMu-NoAds.exe' } else { 'MuMu-NoAds.cmd' }
+        Write-Host @"
+$entryPoint apply                  退出 MuMu 后处理 Windows 广告缓存
+$entryPoint status                 查看广告缓存和备份状态
+$entryPoint restore                退出 MuMu 后恢复本工具创建的原始备份
+$entryPoint desktop -VmIndex 0     打开指定实例的安卓默认桌面设置
 可选 -LauncherPackage 指定已安装的第三方桌面包名，-InstallDir 指定 MuMu 安装目录。
-'@
+"@
         exit 0
     }
     if ($Action -eq 'desktop') { Set-MuMuDesktop; exit 0 }
