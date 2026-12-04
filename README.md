@@ -4,7 +4,7 @@
 
 ## 下载和运行
 
-从 [GitHub Releases](https://github.com/aik4o/mumu-noads/releases/latest) 下载 `MuMu-NoAds-GUI.exe`，双击打开窗口。完全退出 MuMu（包括多开器、托盘和所有模拟器实例），再点 **一键去广告** 或 **恢复备份**。窗口会显示操作日志，点 **查看状态** 可以重新读取缓存和备份状态。
+从 [GitHub Releases](https://github.com/aik4o/mumu-noads/releases/latest) 下载 `MuMu-NoAds-GUI.exe`，双击打开窗口。完全退出 MuMu（包括多开器、托盘和所有模拟器实例），再点窗口底部的 **一键去广告** 或 **恢复备份**。**查看状态** 会刷新 MuMu 运行状态、广告缓存和备份信息。
 
 两个 EXE 都内置脚本，可分别单独使用。命令行版为 `MuMu-NoAds.exe`，可以在它所在目录打开 CMD 执行以下命令。
 

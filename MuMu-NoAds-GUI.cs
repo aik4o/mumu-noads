@@ -27,10 +27,14 @@ internal sealed class MuMuWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 10F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(620, 440);
-        MinimumSize = new Size(600, 400);
-        BackColor = Color.FromArgb(245, 247, 250);
-        ForeColor = Color.FromArgb(28, 39, 56);
+        ClientSize = new Size(580, 404);
+        MinimumSize = new Size(560, 380);
+        bool highContrast = SystemInformation.HighContrast;
+        if (!highContrast)
+        {
+            BackColor = Color.FromArgb(245, 247, 250);
+            ForeColor = Color.FromArgb(28, 39, 56);
+        }
 
         var layout = new TableLayoutPanel
         {
@@ -42,13 +46,13 @@ internal sealed class MuMuWindow : Form
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (int row = 0; row < layout.RowCount; row++)
         {
-            layout.RowStyles.Add(row == 5 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(row == 3 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
         }
         Controls.Add(layout);
 
         layout.Controls.Add(new Label
         {
-            Text = "Windows 广告",
+            Text = "Windows 广告缓存",
             AutoSize = true,
             Font = new Font(Font.FontFamily, 18F, FontStyle.Bold),
             Margin = new Padding(0, 0, 0, 3)
@@ -60,15 +64,28 @@ internal sealed class MuMuWindow : Form
             Margin = new Padding(0, 0, 0, 14)
         }, 0, 1);
 
-        ConfigureActions(windowsActions);
-        var apply = AddButton(windowsActions, "一键去广告", async (sender, e) => await RunAction("正在处理广告缓存…", "apply"));
-        apply.BackColor = Color.FromArgb(35, 86, 181);
-        apply.ForeColor = Color.White;
-        apply.FlatStyle = FlatStyle.Flat;
-        apply.FlatAppearance.BorderSize = 0;
-        AddButton(windowsActions, "恢复备份", async (sender, e) => await RunAction("正在恢复备份…", "restore"));
-        AddButton(windowsActions, "查看状态", async (sender, e) => await RunAction("正在读取状态…", "status"));
-        layout.Controls.Add(windowsActions, 0, 2);
+        layout.Controls.Add(new Label
+        {
+            Text = "操作日志",
+            AutoSize = true,
+            Margin = new Padding(0, 0, 0, 6)
+        }, 0, 2);
+        log.AccessibleName = "操作日志";
+        log.Dock = DockStyle.Fill;
+        log.Multiline = true;
+        log.ReadOnly = true;
+        log.ScrollBars = ScrollBars.Vertical;
+        log.BorderStyle = BorderStyle.FixedSingle;
+        log.BackColor = highContrast ? SystemColors.Window : Color.FromArgb(22, 37, 55);
+        log.ForeColor = highContrast ? SystemColors.WindowText : Color.FromArgb(229, 239, 251);
+        log.Margin = Padding.Empty;
+        layout.Controls.Add(log, 0, 3);
+
+        status.Text = "就绪";
+        status.AccessibleName = "操作状态";
+        status.AutoSize = true;
+        status.Margin = new Padding(0, 7, 0, 9);
+        layout.Controls.Add(status, 0, 4);
 
         ConfigureActions(androidActions);
         androidActions.Controls.Add(new Label
@@ -83,30 +100,25 @@ internal sealed class MuMuWindow : Form
         instance.AccessibleName = "MuMu 实例编号";
         androidActions.Controls.Add(instance);
         AddButton(androidActions, "选择默认桌面", async (sender, e) => await RunAction(
-            "正在打开安卓桌面设置…", "desktop", "-VmIndex", instance.Value.ToString(CultureInfo.InvariantCulture)));
-        layout.Controls.Add(androidActions, 0, 3);
+            "正在打开安卓桌面设置…", "已打开安卓桌面设置", "desktop", "-VmIndex", instance.Value.ToString(CultureInfo.InvariantCulture)));
+        layout.Controls.Add(androidActions, 0, 5);
 
-        layout.Controls.Add(new Label
+        ConfigureActions(windowsActions);
+        windowsActions.Margin = Padding.Empty;
+        var apply = AddButton(windowsActions, "一键去广告", async (sender, e) => await RunAction("正在处理广告缓存…", "已完成清理", "apply"));
+        if (!highContrast)
         {
-            Text = "操作日志",
-            AutoSize = true,
-            Margin = new Padding(0, 4, 0, 6)
-        }, 0, 4);
-        log.AccessibleName = "操作日志";
-        log.Dock = DockStyle.Fill;
-        log.Multiline = true;
-        log.ReadOnly = true;
-        log.ScrollBars = ScrollBars.Vertical;
-        log.BackColor = Color.White;
-        log.Margin = Padding.Empty;
-        layout.Controls.Add(log, 0, 5);
-
-        status.Text = "就绪";
-        status.AccessibleName = "操作状态";
-        status.AutoSize = true;
-        status.Margin = new Padding(0, 9, 0, 0);
-        layout.Controls.Add(status, 0, 6);
-        Shown += async (sender, e) => await RunAction("正在读取状态…", "status");
+            apply.BackColor = Color.FromArgb(35, 86, 181);
+            apply.ForeColor = Color.White;
+            apply.FlatStyle = FlatStyle.Flat;
+            apply.FlatAppearance.BorderSize = 0;
+        }
+        AddButton(windowsActions, "恢复备份", async (sender, e) => await RunAction("正在恢复备份…", "恢复检查完成", "restore"));
+        EventHandler refresh = async (sender, e) => await RunAction("正在读取状态…", "状态已刷新", "status");
+        AddButton(windowsActions, "查看状态", refresh);
+        CancelButton = AddButton(windowsActions, "关闭", (sender, e) => Close());
+        layout.Controls.Add(windowsActions, 0, 6);
+        Shown += refresh;
         FormClosing += (sender, e) => e.Cancel = busy;
     }
 
@@ -133,7 +145,7 @@ internal sealed class MuMuWindow : Form
         return button;
     }
 
-    private async Task RunAction(string caption, params string[] arguments)
+    private async Task RunAction(string caption, string success, params string[] arguments)
     {
         if (busy) { return; }
         busy = true;
@@ -144,7 +156,12 @@ internal sealed class MuMuWindow : Form
         {
             int code = await Task.Run(() => Program.RunScript(arguments, line =>
                 BeginInvoke((Action)(() => log.AppendText(line + Environment.NewLine)))));
-            status.Text = code == 0 ? "操作完成" : "操作未完成，请查看日志。";
+            if (arguments[0] == "status")
+            {
+                log.Select(0, 0);
+                log.ScrollToCaret();
+            }
+            status.Text = code == 0 ? success : "操作未完成，请查看日志。";
         }
         catch (Exception error)
         {

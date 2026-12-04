@@ -174,7 +174,11 @@ $entryPoint desktop -VmIndex 0     打开指定实例的安卓默认桌面设置
     $mutex = New-Object Threading.Mutex($false, "Global\MuMuNoAds-$sid")
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
     if (!$locked) { throw '另一个去广告脚本正在运行，请等它结束。' }
-    if ($Action -ne 'status' -and (Get-Process -Name MuMuNxMain, MuMuNxLauncher, MuMuNxService, MuMuNxDevice, MuMuPlayer, MuMuManager -ErrorAction SilentlyContinue)) {
+    $mumuRunning = [bool](Get-Process -Name MuMuNxMain, MuMuNxLauncher, MuMuNxService, MuMuNxDevice, MuMuPlayer, MuMuManager -ErrorAction SilentlyContinue)
+    if ($Action -eq 'status') {
+        if ($mumuRunning) { Write-Host 'MuMu 正在运行。请完全退出后再清理广告或恢复备份。' }
+        else { Write-Host '未发现运行中的 MuMu 进程。' }
+    } elseif ($mumuRunning) {
         throw '请先退出 MuMu 主窗口、多开器、托盘和所有模拟器实例，再运行此命令。'
     }
 
